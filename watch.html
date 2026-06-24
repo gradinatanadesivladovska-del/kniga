@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Видео · Деси Владовска</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d0d0d;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0;background:#000}
+  #stage iframe{width:100%;height:100%;border:0;display:block}
+  #cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#0d0d0d;color:#eee;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #play{width:96px;height:96px;border-radius:50%;background:#4a7c59;display:flex;align-items:center;justify-content:center}
+  #play svg{width:42px;height:42px;fill:#fff;margin-left:6px}
+  #cover p{font-size:18px;margin:0;opacity:.92}
+  #cover small{font-size:13px;opacity:.55}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:#bbb;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="cover">
+  <div id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
+  <p>Докосни за видеото</p>
+  <small>desivladovska.com</small>
+</div>
+<div id="err">Видеото не е намерено.</div>
+<script src="https://player.vimeo.com/api/player.js"></script>
+<script>
+(function(){
+  var id=new URLSearchParams(location.search).get('v');
+  var cover=document.getElementById('cover');
+  if(!id || !/^[0-9]+$/.test(id)){cover.style.display='none';document.getElementById('err').style.display='flex';return;}
+  var player=new Vimeo.Player('stage',{id:id,title:false,byline:false,portrait:false,responsive:false,playsinline:false,dnt:true});
+  function go(){
+    cover.style.display='none';
+    try{player.play();}catch(e){}
+    var fs=player.requestFullscreen&&player.requestFullscreen();
+    if(fs&&fs.catch){fs.catch(function(){fallback();});}
+    else{fallback();}
+  }
+  function fallback(){
+    var s=document.getElementById('stage');
+    var r=s.requestFullscreen||s.webkitRequestFullscreen||s.webkitEnterFullscreen||s.msRequestFullscreen;
+    if(r){try{r.call(s);}catch(e){}}
+  }
+  cover.addEventListener('click',go,{once:true});
+})();
+</script>
+</body>
+</html>
