@@ -27,23 +27,38 @@
 <script src="https://player.vimeo.com/api/player.js"></script>
 <script>
 (function(){
-  var id=new URLSearchParams(location.search).get('v');
+  var params=new URLSearchParams(location.search);
+  var yt=params.get('yt');          // YouTube video id
+  var v=params.get('v');            // Vimeo numeric id
   var cover=document.getElementById('cover');
-  if(!id || !/^[0-9]+$/.test(id)){cover.style.display='none';document.getElementById('err').style.display='flex';return;}
-  var player=new Vimeo.Player('stage',{id:id,title:false,byline:false,portrait:false,responsive:false,playsinline:false,dnt:true});
-  function go(){
-    cover.style.display='none';
-    try{player.play();}catch(e){}
-    var fs=player.requestFullscreen&&player.requestFullscreen();
-    if(fs&&fs.catch){fs.catch(function(){fallback();});}
-    else{fallback();}
+  var stage=document.getElementById('stage');
+  function fs(el){
+    var r=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitEnterFullscreen||el.msRequestFullscreen;
+    if(r){try{r.call(el);}catch(e){}}
   }
-  function fallback(){
-    var s=document.getElementById('stage');
-    var r=s.requestFullscreen||s.webkitRequestFullscreen||s.webkitEnterFullscreen||s.msRequestFullscreen;
-    if(r){try{r.call(s);}catch(e){}}
+  if(yt && /^[A-Za-z0-9_-]{6,20}$/.test(yt)){
+    // YouTube — embed in the isolated player; one tap = play + fullscreen
+    cover.addEventListener('click',function(){
+      cover.style.display='none';
+      var f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0&modestbranding=1&playsinline=0&fs=1';
+      f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';
+      f.setAttribute('allowfullscreen','');
+      stage.appendChild(f);
+      fs(stage);
+    },{once:true});
+  } else if(v && /^[0-9]+$/.test(v)){
+    // Vimeo
+    var player=new Vimeo.Player('stage',{id:v,title:false,byline:false,portrait:false,responsive:false,playsinline:false,dnt:true});
+    cover.addEventListener('click',function(){
+      cover.style.display='none';
+      try{player.play();}catch(e){}
+      var p=player.requestFullscreen&&player.requestFullscreen();
+      if(p&&p.catch){p.catch(function(){fs(stage);});}else{fs(stage);}
+    },{once:true});
+  } else {
+    cover.style.display='none';document.getElementById('err').style.display='flex';
   }
-  cover.addEventListener('click',go,{once:true});
 })();
 </script>
 </body>
